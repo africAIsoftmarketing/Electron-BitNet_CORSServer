@@ -28,11 +28,21 @@ Add a CORS-enabled HTTP server feature to Electron-BitNet that exposes the BitNe
 
 ### HTTP Server Module (`/app/src/lib/httpServer.js`)
 - Express.js server with CORS middleware
-- Endpoints: `/health`, `/info`, `/generate`
+- Endpoints: `/health`, `/info`, `/generate`, `/generate/batch`, `/generate/async`, `/jobs`
 - Async inference wrapper around llama-cli.exe
 - Configurable port, threads, context size
 - **API Key Authentication** with Bearer token support
 - **GPU Acceleration** via configurable `-ngl` parameter
+- **Batch Inference** for processing multiple prompts
+- **Async Job Queue** with parallel processing support
+
+### Batch & Parallel Processing
+- `POST /generate/batch` - Process up to 100 prompts (sequential or parallel)
+- `POST /generate/async` - Submit jobs to queue, poll for results
+- `GET /jobs` - List all jobs with status counts
+- `GET /jobs/:jobId` - Get job status and results
+- `DELETE /jobs/:jobId` - Cancel/delete jobs
+- Configurable max concurrent jobs (default: 2)
 
 ### GPU Acceleration
 - Configurable GPU layers: 0 (CPU), -1 (all GPU), or specific layer count
@@ -75,12 +85,14 @@ Add a CORS-enabled HTTP server feature to Electron-BitNet that exposes the BitNe
 - Updated package.json and electron-builder config
 
 ## Test Status
-- All 51+ backend tests passed (iterations 1, 2 & 3)
+- All 86+ backend tests passed (iterations 1-4)
 - Module exports verified
-- API endpoints tested
+- API endpoints tested (single, batch, async)
 - CORS headers confirmed
 - API Key authentication tested
 - GPU acceleration tested
+- Batch inference tested
+- Job queue management tested
 - Build verification complete
 
 ## Prioritized Backlog
@@ -92,11 +104,14 @@ Add a CORS-enabled HTTP server feature to Electron-BitNet that exposes the BitNe
 - [x] Inno Setup script
 - [x] API Key authentication
 - [x] GPU acceleration support
+- [x] Batch inference support
+- [x] Async job queue with parallel processing
 
 ### P1 (Future)
 - [ ] Auto-start server on app launch (settings persist, implementation pending)
 - [ ] CORS origin whitelist configuration UI
 - [ ] Rate limiting for API endpoints
+- [ ] WebSocket support for streaming responses
 
 ### P2 (Nice-to-have)
 - [ ] Streaming responses via SSE
