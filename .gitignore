@@ -27,3 +27,7 @@ astroDist
 dist
 # models/ggml-model-i2_s.gguf
 models/ggml-model-i2_s.gguf
+-e 
+# Environment files
+*.env
+*.env.*
