@@ -35,3 +35,7 @@ models/ggml-model-i2_s.gguf
 # Environment files
 *.env
 *.env.*
+-e 
+# Environment files
+*.env
+*.env.*
