@@ -32,6 +32,13 @@ Add a CORS-enabled HTTP server feature to Electron-BitNet that exposes the BitNe
 - Async inference wrapper around llama-cli.exe
 - Configurable port, threads, context size
 - **API Key Authentication** with Bearer token support
+- **GPU Acceleration** via configurable `-ngl` parameter
+
+### GPU Acceleration
+- Configurable GPU layers: 0 (CPU), -1 (all GPU), or specific layer count
+- UI dropdown in Chat and HTTP Server settings
+- Passed to llama-cli via `-ngl` parameter
+- Supports CUDA, Vulkan, Metal backends
 
 ### API Key Authentication
 - Enable/disable toggle in UI
@@ -45,6 +52,7 @@ Add a CORS-enabled HTTP server feature to Electron-BitNet that exposes the BitNe
 - Model path synchronization
 - Auto-start settings persistence
 - API key enable/disable/regenerate handlers
+- GPU layers configuration
 
 ### UI Component (`HttpServerSettings.jsx`)
 - Server toggle with status indicator
@@ -67,11 +75,12 @@ Add a CORS-enabled HTTP server feature to Electron-BitNet that exposes the BitNe
 - Updated package.json and electron-builder config
 
 ## Test Status
-- All 31+ backend tests passed (iterations 1 & 2)
+- All 51+ backend tests passed (iterations 1, 2 & 3)
 - Module exports verified
 - API endpoints tested
 - CORS headers confirmed
 - API Key authentication tested
+- GPU acceleration tested
 - Build verification complete
 
 ## Prioritized Backlog
@@ -82,6 +91,7 @@ Add a CORS-enabled HTTP server feature to Electron-BitNet that exposes the BitNe
 - [x] IPC integration
 - [x] Inno Setup script
 - [x] API Key authentication
+- [x] GPU acceleration support
 
 ### P1 (Future)
 - [ ] Auto-start server on app launch (settings persist, implementation pending)
