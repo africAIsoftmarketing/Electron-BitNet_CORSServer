@@ -68,6 +68,44 @@ curl -X POST http://localhost:3000/generate \
 | `params.n_predict` | number | 512 | Maximum tokens to generate |
 | `params.threads` | number | 4 | CPU threads to use |
 | `params.ctx_size` | number | 2048 | Context size |
+| `params.n_gpu_layers` | number | 0 | GPU layers (0=CPU, -1=all on GPU) |
+
+## GPU Acceleration (v0.4.0+)
+
+BitNet models can be accelerated using GPU offloading. The app supports configurable GPU layer offloading via the `-ngl` parameter.
+
+### GPU Options
+
+| Value | Description |
+|-------|-------------|
+| `0` | CPU only (default) |
+| `-1` | Offload all layers to GPU |
+| `8-48` | Partial offload (specify number of layers) |
+
+### Requirements
+
+To use GPU acceleration, you need a GPU-enabled build of `llama-cli.exe`:
+
+1. **NVIDIA (CUDA)**: Download CUDA-enabled binaries or build with `LLAMA_CUDA=1`
+2. **AMD/Intel (Vulkan)**: Build with `LLAMA_VULKAN=1`
+3. **Apple Silicon (Metal)**: Build with `LLAMA_METAL=1`
+
+### Setting GPU Layers
+
+**In Chat UI:**
+- Select "GPU Layers" dropdown before starting conversation
+
+**Via HTTP API:**
+```bash
+curl -X POST http://localhost:3000/generate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "Hello!",
+    "params": {
+      "n_gpu_layers": -1
+    }
+  }'
+```
 
 ### CORS Configuration
 

@@ -213,12 +213,15 @@ function initInstructInference(args) {
   // Terminate any existing process first
   terminateInference();
 
+  // GPU layers: -1 means offload all layers, 0 means CPU only
+  const nGpuLayers = args.n_gpu_layers !== undefined ? args.n_gpu_layers : 0;
+
   const commandArgs = [
     '-m', args.model,
     '-n', args.n_predict, // Max tokens per *turn* might need adjustment
     '-t', args.threads,
     '-p', args.prompt, // This is the initial system prompt
-    '-ngl', '0',
+    '-ngl', String(nGpuLayers),  // GPU acceleration
     '-c', args.ctx_size,
     '--temp', args.temperature,
     '-b', '1',
@@ -342,9 +345,10 @@ const createWindow = async () => {
       return;
     }
     terminateInference(); // Terminate any existing process
-    const commandArgs = [ /* ... original args ... */
+    const nGpuLayers = arg.n_gpu_layers !== undefined ? arg.n_gpu_layers : 0;
+    const commandArgs = [
       '-m', arg.model, '-n', arg.n_predict, '-t', arg.threads, '-p', arg.prompt,
-      '-ngl', '0', '-c', arg.ctx_size, '--temp', arg.temperature, '-b', '1'
+      '-ngl', String(nGpuLayers), '-c', arg.ctx_size, '--temp', arg.temperature, '-b', '1'
     ];
     const process = execFile(mainPath, commandArgs, (error, stdout, stderr) => {
       if (inferenceProcess === process) {

@@ -32,11 +32,13 @@ export default function HttpServerSettings() {
         corsOrigin: '*',
         threads: 4,
         ctxSize: 2048,
+        nGpuLayers: 0,
         apiKeyEnabled: false,
         apiKey: null
     });
     
     const [port, setPort] = useState(3000);
+    const [nGpuLayers, setNGpuLayers] = useState(0);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
     const [copied, setCopied] = useState(false);
@@ -53,6 +55,7 @@ export default function HttpServerSettings() {
                 const status = await window.electron.httpServer.getStatus();
                 setServerStatus(status);
                 setPort(status.port || 3000);
+                setNGpuLayers(status.nGpuLayers || 0);
                 
                 const settings = await window.electron.httpServer.getSettings();
                 setAutoStart(settings.autoStart || false);
@@ -86,7 +89,7 @@ export default function HttpServerSettings() {
                     setError(result.error || 'Failed to stop server');
                 }
             } else {
-                const result = await window.electron.httpServer.start({ port });
+                const result = await window.electron.httpServer.start({ port, nGpuLayers });
                 if (!result.success) {
                     setError(result.error || 'Failed to start server');
                 }
@@ -237,14 +240,34 @@ export default function HttpServerSettings() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label>{t("HttpServer:corsOrigin") || "CORS Origin"}</Label>
-                                <Input
-                                    value={serverStatus.corsOrigin}
-                                    disabled
-                                    className="bg-muted"
-                                />
+                                <Label>{t("HttpServer:gpuLayers") || "GPU Layers"}</Label>
+                                <select
+                                    value={nGpuLayers}
+                                    onChange={(e) => setNGpuLayers(parseInt(e.target.value))}
+                                    disabled={serverStatus.running}
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                                    data-testid="gpu-layers-select"
+                                >
+                                    <option value="0">{t("HttpServer:cpuOnly") || "0 (CPU Only)"}</option>
+                                    <option value="-1">{t("HttpServer:allGpu") || "-1 (All on GPU)"}</option>
+                                    <option value="8">8 layers</option>
+                                    <option value="16">16 layers</option>
+                                    <option value="24">24 layers</option>
+                                    <option value="32">32 layers</option>
+                                    <option value="48">48 layers</option>
+                                </select>
                             </div>
                         </div>
+
+                        {/* GPU Info */}
+                        {nGpuLayers !== 0 && (
+                            <Alert>
+                                <AlertTitle>{t("HttpServer:gpuNote") || "GPU Acceleration"}</AlertTitle>
+                                <AlertDescription>
+                                    {t("HttpServer:gpuNoteDesc") || "Requires CUDA, Vulkan, or Metal-enabled llama-cli build. Download GPU-enabled binaries from the BitNet releases."}
+                                </AlertDescription>
+                            </Alert>
+                        )}
 
                         {/* Auto-start toggle */}
                         <div className="flex items-center justify-between">

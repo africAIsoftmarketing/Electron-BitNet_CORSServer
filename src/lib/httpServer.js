@@ -27,6 +27,7 @@ let serverConfig = {
     modelPath: null,
     threads: 4,
     ctxSize: 2048,
+    nGpuLayers: 0,  // GPU layers (0 = CPU only, -1 = all layers on GPU)
     enabled: false,
     apiKeyEnabled: false,
     apiKey: null
@@ -151,7 +152,8 @@ function createApp() {
                 temperature = 0.7,
                 n_predict = 512,
                 threads = serverConfig.threads,
-                ctx_size = serverConfig.ctxSize
+                ctx_size = serverConfig.ctxSize,
+                n_gpu_layers = serverConfig.nGpuLayers
             } = params;
             
             // Run inference
@@ -160,7 +162,8 @@ function createApp() {
                 temperature,
                 n_predict,
                 threads,
-                ctx_size
+                ctx_size,
+                n_gpu_layers
             });
             
             res.json({
@@ -205,7 +208,7 @@ function createApp() {
 // Run inference using llama-cli
 function runInference(options) {
     return new Promise((resolve, reject) => {
-        const { prompt, temperature, n_predict, threads, ctx_size } = options;
+        const { prompt, temperature, n_predict, threads, ctx_size, n_gpu_layers = 0 } = options;
         
         // Get the path to llama-cli
         let mainPath;
@@ -229,7 +232,7 @@ function runInference(options) {
             '-n', String(n_predict),
             '-t', String(threads),
             '-p', prompt,
-            '-ngl', '0',
+            '-ngl', String(n_gpu_layers),  // GPU layers parameter
             '-c', String(ctx_size),
             '--temp', String(temperature),
             '-b', '1'
@@ -341,6 +344,7 @@ function getServerStatus() {
         corsOrigin: serverConfig.corsOrigin,
         threads: serverConfig.threads,
         ctxSize: serverConfig.ctxSize,
+        nGpuLayers: serverConfig.nGpuLayers,
         apiKeyEnabled: serverConfig.apiKeyEnabled,
         apiKey: serverConfig.apiKey
     };

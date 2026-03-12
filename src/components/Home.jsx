@@ -43,6 +43,7 @@ export default function InstructionModel(properties) {
     const [threads, setThreads] = useState(2);
     const [ctxSize, setCtxSize] = useState(2048);
     const [temperature, setTemperature] = useState(0.7);
+    const [nGpuLayers, setNGpuLayers] = useState(0); // GPU acceleration: 0=CPU, -1=all on GPU
     const [systemPrompt, setSystemPrompt] = useState("You are a helpful assistant.");
     const [maxThreads, setMaxThreads] = useState(2);
     // Sidebar should be open by default, and only closable after conversation starts
@@ -470,6 +471,7 @@ export default function InstructionModel(properties) {
             prompt: systemPrompt,
             ctx_size: ctxSize,
             temperature,
+            n_gpu_layers: nGpuLayers,
         });
     };
 
@@ -749,6 +751,21 @@ export default function InstructionModel(properties) {
                                     <div className="space-y-2">
                                         <HoverInfo content={t("InstructionModel:temperatureInfo")} header={t("InstructionModel:temperature")} />
                                         <Input type="number" value={temperature} step={0.1} min={0} max={2} disabled={conversationActive} onInput={(e) => setTemperature(parseFloat(e.currentTarget.value) || 0)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <HoverInfo content={t("InstructionModel:gpuLayersInfo") || "Number of layers to offload to GPU. Use 0 for CPU-only, -1 to offload all layers, or specify a number for partial offload. Requires CUDA/Vulkan-enabled llama-cli build."} header={t("InstructionModel:gpuLayers") || "GPU Layers"} />
+                                        <Select value={nGpuLayers.toString()} disabled={conversationActive} onValueChange={(data) => setNGpuLayers(parseInt(data))}>
+                                            <SelectTrigger><SelectValue placeholder={nGpuLayers} /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="0">{t("InstructionModel:cpuOnly") || "0 (CPU Only)"}</SelectItem>
+                                                <SelectItem value="-1">{t("InstructionModel:allGpu") || "-1 (All on GPU)"}</SelectItem>
+                                                <SelectItem value="8">8 {t("InstructionModel:layers") || "layers"}</SelectItem>
+                                                <SelectItem value="16">16 {t("InstructionModel:layers") || "layers"}</SelectItem>
+                                                <SelectItem value="24">24 {t("InstructionModel:layers") || "layers"}</SelectItem>
+                                                <SelectItem value="32">32 {t("InstructionModel:layers") || "layers"}</SelectItem>
+                                                <SelectItem value="48">48 {t("InstructionModel:layers") || "layers"}</SelectItem>
+                                            </SelectContent>
+                                        </Select>
                                     </div>
                                 </div>
                                 <div className="mt-auto pt-4 space-y-2">
