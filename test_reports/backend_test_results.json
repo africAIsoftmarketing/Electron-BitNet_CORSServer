@@ -56,7 +56,7 @@
         "modelPath": null,
         "port": 3000,
         "authEnabled": false,
-        "timestamp": "2026-03-12T20:41:04.646Z"
+        "timestamp": "2026-03-12T20:48:26.829Z"
       }
     },
     {
@@ -80,14 +80,46 @@
           {
             "method": "POST",
             "path": "/generate",
-            "description": "Generate text from prompt"
+            "description": "Generate text from single prompt"
+          },
+          {
+            "method": "POST",
+            "path": "/generate/batch",
+            "description": "Batch inference for multiple prompts"
+          },
+          {
+            "method": "POST",
+            "path": "/generate/async",
+            "description": "Submit async job, returns job ID"
+          },
+          {
+            "method": "GET",
+            "path": "/jobs/:jobId",
+            "description": "Get async job status/result"
+          },
+          {
+            "method": "GET",
+            "path": "/jobs",
+            "description": "List all jobs"
+          },
+          {
+            "method": "DELETE",
+            "path": "/jobs/:jobId",
+            "description": "Cancel/delete a job"
           }
         ],
         "config": {
           "threads": 4,
           "ctxSize": 2048,
+          "nGpuLayers": 0,
+          "maxConcurrent": 2,
           "corsOrigin": "*",
           "authEnabled": false
+        },
+        "stats": {
+          "activeJobs": 0,
+          "queuedJobs": 0,
+          "totalJobsTracked": 0
         }
       }
     },
@@ -128,5 +160,5 @@
       "details": {}
     }
   ],
-  "timestamp": "2026-03-12T20:41:04.671727"
+  "timestamp": "2026-03-12T20:48:26.853444"
 }

@@ -1,0 +1,136 @@
+{
+  "summary": "Completed testing of batch inference and async job management features. 20/20 tests passed.",
+  "total_tests": 20,
+  "passed_tests": 20,
+  "failed_tests": 0,
+  "test_results": [
+    {
+      "test": "Server Startup",
+      "status": "PASS",
+      "message": "Test server started successfully",
+      "details": {}
+    },
+    {
+      "test": "Batch Empty Array",
+      "status": "PASS",
+      "message": "400 error for empty prompts array",
+      "details": {}
+    },
+    {
+      "test": "Batch Missing Prompts",
+      "status": "PASS",
+      "message": "400 error for missing prompts field",
+      "details": {}
+    },
+    {
+      "test": "Batch Prompts Limit",
+      "status": "PASS",
+      "message": "400 error for >100 prompts",
+      "details": {}
+    },
+    {
+      "test": "Batch No Model Sequential",
+      "status": "PASS",
+      "message": "503 error when model not loaded (sequential)",
+      "details": {}
+    },
+    {
+      "test": "Batch No Model Parallel",
+      "status": "PASS",
+      "message": "503 error when model not loaded (parallel)",
+      "details": {}
+    },
+    {
+      "test": "Async Missing Prompts",
+      "status": "PASS",
+      "message": "400 error for missing prompt/prompts",
+      "details": {}
+    },
+    {
+      "test": "Async No Model",
+      "status": "PASS",
+      "message": "503 error when model not loaded",
+      "details": {}
+    },
+    {
+      "test": "Async Job Structure",
+      "status": "PASS",
+      "message": "Expected 503 response for no model loaded",
+      "details": {}
+    },
+    {
+      "test": "Jobs List Endpoint",
+      "status": "PASS",
+      "message": "Jobs list working correctly. Total: 0",
+      "details": {
+        "total": 0,
+        "queued": 0,
+        "processing": 0,
+        "completed": 0,
+        "failed": 0,
+        "jobs": []
+      }
+    },
+    {
+      "test": "Job Details 404",
+      "status": "PASS",
+      "message": "404 error for non-existent job",
+      "details": {}
+    },
+    {
+      "test": "Job Delete 404",
+      "status": "PASS",
+      "message": "404 error for deleting non-existent job",
+      "details": {}
+    },
+    {
+      "test": "Info Batch Endpoints",
+      "status": "PASS",
+      "message": "All batch endpoints listed in /info",
+      "details": {}
+    },
+    {
+      "test": "Info Queue Stats",
+      "status": "PASS",
+      "message": "Queue stats present: {'activeJobs': 0, 'queuedJobs': 0, 'totalJobsTracked': 0}",
+      "details": {}
+    },
+    {
+      "test": "Info Max Concurrent",
+      "status": "PASS",
+      "message": "maxConcurrent configured: 2",
+      "details": {}
+    },
+    {
+      "test": "CORS POST /generate/batch",
+      "status": "PASS",
+      "message": "CORS headers correct",
+      "details": {}
+    },
+    {
+      "test": "CORS POST /generate/async",
+      "status": "PASS",
+      "message": "CORS headers correct",
+      "details": {}
+    },
+    {
+      "test": "CORS GET /jobs",
+      "status": "PASS",
+      "message": "CORS headers correct",
+      "details": {}
+    },
+    {
+      "test": "CORS DELETE /jobs/fake_id",
+      "status": "PASS",
+      "message": "CORS headers correct",
+      "details": {}
+    },
+    {
+      "test": "Server Shutdown",
+      "status": "PASS",
+      "message": "Server stopped successfully",
+      "details": {}
+    }
+  ],
+  "timestamp": "2026-03-12T20:48:18.335140"
+}

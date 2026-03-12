@@ -29,7 +29,12 @@ The app includes a built-in CORS-enabled HTTP server that allows external applic
 |----------|--------|-------------|
 | `/health` | GET | Health check and server status |
 | `/info` | GET | Server information and available endpoints |
-| `/generate` | POST | Generate text from prompt |
+| `/generate` | POST | Generate text from single prompt |
+| `/generate/batch` | POST | Batch inference for multiple prompts |
+| `/generate/async` | POST | Submit async job, returns job ID |
+| `/jobs` | GET | List all jobs |
+| `/jobs/:jobId` | GET | Get async job status/result |
+| `/jobs/:jobId` | DELETE | Cancel/delete a job |
 
 ### Example Request
 
@@ -131,6 +136,103 @@ curl -X POST http://localhost:3000/generate \
 - The `/health` endpoint is always accessible without authentication
 - You can regenerate the API key at any time
 - When auth is disabled, no Bearer token is required
+
+## Batch Inference (v0.4.0+)
+
+Process multiple prompts in a single API call for bulk text generation.
+
+### Sequential Batch Processing
+
+```bash
+curl -X POST http://localhost:3000/generate/batch \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompts": [
+      "What is 2+2?",
+      "Explain quantum computing",
+      "Write a haiku about coding"
+    ],
+    "params": {
+      "temperature": 0.7,
+      "n_predict": 256
+    }
+  }'
+```
+
+### Parallel Batch Processing
+
+Add `"parallel": true` to process prompts concurrently:
+
+```bash
+curl -X POST http://localhost:3000/generate/batch \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompts": ["Prompt 1", "Prompt 2", "Prompt 3"],
+    "parallel": true,
+    "params": {"n_predict": 128}
+  }'
+```
+
+### Response Format
+
+```json
+{
+  "success": true,
+  "batch_size": 3,
+  "successful": 3,
+  "failed": 0,
+  "parallel": false,
+  "total_time_ms": 5432,
+  "results": [
+    {"index": 0, "success": true, "prompt": "...", "response": "...", "time_ms": 1500},
+    {"index": 1, "success": true, "prompt": "...", "response": "...", "time_ms": 2000},
+    {"index": 2, "success": true, "prompt": "...", "response": "...", "time_ms": 1932}
+  ]
+}
+```
+
+## Async Job Queue (v0.4.0+)
+
+For long-running batch operations, use async jobs to avoid request timeouts.
+
+### Submit Async Job
+
+```bash
+curl -X POST http://localhost:3000/generate/async \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompts": ["Prompt 1", "Prompt 2"],
+    "params": {"n_predict": 512}
+  }'
+```
+
+Response:
+```json
+{
+  "success": true,
+  "job_id": "job_1_1710268800000",
+  "status": "queued",
+  "prompts_count": 2
+}
+```
+
+### Check Job Status
+
+```bash
+curl http://localhost:3000/jobs/job_1_1710268800000
+```
+
+### List All Jobs
+
+```bash
+curl http://localhost:3000/jobs
+```
+
+### Delete/Cancel Job
+
+```bash
+curl -X DELETE http://localhost:3000/jobs/job_1_1710268800000
+```
 
 ## How to setup this application
 
