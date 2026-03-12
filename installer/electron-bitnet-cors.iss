@@ -1,6 +1,15 @@
 ; Inno Setup Script for Electron-BitNet-CORS
 ; Version: 0.4.0
 ; This script creates a Windows installer for the Electron-BitNet-CORS application
+;
+; IMPORTANT: Before compiling this script, you must build the Electron app first!
+; Run these commands in the project root:
+;   npm install
+;   npm run build:astro
+;   npm run compile
+;   npm run dist:windows-latest
+;
+; This will create the dist/win-unpacked/ folder containing the app files.
 
 #define MyAppName "Electron-BitNet-CORS"
 #define MyAppVersion "0.4.0"
@@ -8,6 +17,10 @@
 #define MyAppURL "https://github.com/grctest/Electron-BitNet"
 #define MyAppExeName "Electron-BitNet-CORS.exe"
 #define MyAppDescription "Desktop client for Microsoft's BitNet LLM AI with HTTP API"
+
+; UPDATE THIS PATH to match your build output location
+; After running 'npm run dist:windows-latest', the app will be in dist/win-unpacked/
+#define SourcePath "..\dist\win-unpacked"
 
 [Setup]
 ; Basic installer information
@@ -32,8 +45,8 @@ SolidCompression=yes
 WizardStyle=modern
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
-; Visual settings
-SetupIconFile=icon.ico
+; Visual settings - comment out if icon.ico doesn't exist
+; SetupIconFile=icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 ; License
 LicenseFile=license.txt
@@ -46,8 +59,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "quicklaunchicon"; Description: "{cm:CreateQuickLaunchIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked; OnlyBelowVersion: 6.1; Check: not IsAdminInstallMode
 
 [Files]
-; Main application files - adjust source path based on electron-builder output
-Source: "..\dist\win-unpacked\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Main application files from electron-builder output
+; Make sure dist/win-unpacked exists before compiling!
+Source: "{#SourcePath}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; Visual C++ Redistributable (if needed)
 ; Source: "vcredist_x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
 
