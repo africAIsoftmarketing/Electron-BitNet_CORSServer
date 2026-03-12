@@ -1,0 +1,61 @@
+{
+  "summary": "Additional server integration tests completed. 7/7 tests passed.",
+  "total_tests": 7,
+  "passed_tests": 7,
+  "failed_tests": 0,
+  "test_results": [
+    {
+      "test": "Module express",
+      "status": "PASS",
+      "message": "Module express available",
+      "details": {}
+    },
+    {
+      "test": "Module cors",
+      "status": "PASS",
+      "message": "Module cors available",
+      "details": {}
+    },
+    {
+      "test": "Module child_process",
+      "status": "PASS",
+      "message": "Module child_process available",
+      "details": {}
+    },
+    {
+      "test": "Module path",
+      "status": "PASS",
+      "message": "Module path available",
+      "details": {}
+    },
+    {
+      "test": "Module fs",
+      "status": "PASS",
+      "message": "Module fs available",
+      "details": {}
+    },
+    {
+      "test": "Module electron",
+      "status": "PASS",
+      "message": "Module electron available",
+      "details": {}
+    },
+    {
+      "test": "Server Functions",
+      "status": "PASS",
+      "message": "All 8 status checks passed",
+      "details": {
+        "checks": [
+          "Initial status correctly shows not running",
+          "Configuration update working correctly",
+          "Model path setting working correctly",
+          "Server start function working correctly",
+          "Running status correctly shows server active",
+          "Server start function working correctly",
+          "Server stop function working correctly",
+          "Final status correctly shows server stopped"
+        ]
+      }
+    }
+  ]
+}

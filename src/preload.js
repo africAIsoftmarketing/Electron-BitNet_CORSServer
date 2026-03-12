@@ -71,4 +71,20 @@ contextBridge.exposeInMainWorld("electron", {
   },
   runPerplexity: async (args) => ipcRenderer.send("runPerplexity", args),
   stopPerplexity: async (args) => ipcRenderer.send("stopPerplexity", args),
+
+  // --- HTTP Server ---
+  httpServer: {
+    start: async (config) => ipcRenderer.invoke("httpServer:start", config),
+    stop: async () => ipcRenderer.invoke("httpServer:stop"),
+    getStatus: async () => ipcRenderer.invoke("httpServer:getStatus"),
+    updateConfig: async (config) => ipcRenderer.invoke("httpServer:updateConfig", config),
+    setModel: (modelPath) => ipcRenderer.send("httpServer:setModel", modelPath),
+    setAutoStart: async (autoStart) => ipcRenderer.invoke("httpServer:setAutoStart", autoStart),
+    getSettings: async () => ipcRenderer.invoke("httpServer:getSettings"),
+    onStatusChanged: (func) => {
+      const listener = (event, status) => func(status);
+      ipcRenderer.on("httpServer:statusChanged", listener);
+      return () => ipcRenderer.removeListener("httpServer:statusChanged", listener);
+    }
+  }
 });

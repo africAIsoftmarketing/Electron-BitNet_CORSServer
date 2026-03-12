@@ -1,0 +1,316 @@
+import React, { useState, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
+import { i18n as i18nInstance, locale } from "@/lib/i18n.js";
+import { GlobeIcon, CheckIcon, Cross2Icon, ReloadIcon, CopyIcon } from '@radix-ui/react-icons';
+
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
+import {
+    Alert,
+    AlertDescription,
+    AlertTitle,
+} from "@/components/ui/alert";
+
+export default function HttpServerSettings() {
+    const { t } = useTranslation(locale.get(), { i18n: i18nInstance });
+    
+    const [serverStatus, setServerStatus] = useState({
+        running: false,
+        port: 3000,
+        modelPath: null,
+        modelName: null,
+        corsOrigin: '*',
+        threads: 4,
+        ctxSize: 2048
+    });
+    
+    const [port, setPort] = useState(3000);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState(null);
+    const [copied, setCopied] = useState(false);
+    const [autoStart, setAutoStart] = useState(false);
+
+    // Fetch initial status
+    useEffect(() => {
+        if (!window.electron?.httpServer) return;
+        
+        const fetchStatus = async () => {
+            try {
+                const status = await window.electron.httpServer.getStatus();
+                setServerStatus(status);
+                setPort(status.port || 3000);
+                
+                const settings = await window.electron.httpServer.getSettings();
+                setAutoStart(settings.autoStart || false);
+            } catch (err) {
+                console.error('Failed to fetch server status:', err);
+            }
+        };
+        
+        fetchStatus();
+        
+        // Listen for status changes
+        const removeListener = window.electron.httpServer.onStatusChanged((status) => {
+            setServerStatus(status);
+        });
+        
+        return () => {
+            if (removeListener) removeListener();
+        };
+    }, []);
+
+    const handleToggleServer = useCallback(async () => {
+        if (!window.electron?.httpServer) return;
+        
+        setIsLoading(true);
+        setError(null);
+        
+        try {
+            if (serverStatus.running) {
+                const result = await window.electron.httpServer.stop();
+                if (!result.success) {
+                    setError(result.error || 'Failed to stop server');
+                }
+            } else {
+                const result = await window.electron.httpServer.start({ port });
+                if (!result.success) {
+                    setError(result.error || 'Failed to start server');
+                }
+            }
+            
+            // Refresh status
+            const status = await window.electron.httpServer.getStatus();
+            setServerStatus(status);
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setIsLoading(false);
+        }
+    }, [serverStatus.running, port]);
+
+    const handlePortChange = useCallback((e) => {
+        const value = parseInt(e.target.value) || 3000;
+        setPort(Math.max(1, Math.min(65535, value)));
+    }, []);
+
+    const handleAutoStartChange = useCallback(async (checked) => {
+        if (!window.electron?.httpServer) return;
+        
+        try {
+            await window.electron.httpServer.setAutoStart(checked);
+            setAutoStart(checked);
+        } catch (err) {
+            console.error('Failed to update auto-start setting:', err);
+        }
+    }, []);
+
+    const copyEndpoint = useCallback(() => {
+        const endpoint = `http://localhost:${serverStatus.port}/generate`;
+        navigator.clipboard.writeText(endpoint).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        });
+    }, [serverStatus.port]);
+
+    const exampleCurl = `curl -X POST http://localhost:${serverStatus.port}/generate \\
+  -H "Content-Type: application/json" \\
+  -d '{"prompt": "Hello, how are you?", "params": {"temperature": 0.7, "n_predict": 256}}'`;
+
+    return (
+        <div className="container mx-auto mt-3 mb-5 px-4">
+            <Card>
+                <CardHeader>
+                    <div className="flex items-center gap-2">
+                        <GlobeIcon className="h-6 w-6" />
+                        <CardTitle>{t("HttpServer:title") || "HTTP API Server"}</CardTitle>
+                    </div>
+                    <CardDescription>
+                        {t("HttpServer:description") || "Enable external access to BitNet model inference via HTTP API. This allows other applications, scripts, or browsers to query the model."}
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    {/* Server Status */}
+                    <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
+                        <div className="flex items-center gap-3">
+                            <div className={`w-3 h-3 rounded-full ${serverStatus.running ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`} />
+                            <div>
+                                <p className="font-medium">
+                                    {serverStatus.running 
+                                        ? (t("HttpServer:running") || "Server Running") 
+                                        : (t("HttpServer:stopped") || "Server Stopped")}
+                                </p>
+                                {serverStatus.running && (
+                                    <p className="text-sm text-muted-foreground">
+                                        Port: {serverStatus.port}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                        <Badge variant={serverStatus.running ? "default" : "secondary"}>
+                            {serverStatus.running ? "Active" : "Inactive"}
+                        </Badge>
+                    </div>
+
+                    {/* Error Alert */}
+                    {error && (
+                        <Alert variant="destructive">
+                            <Cross2Icon className="h-4 w-4" />
+                            <AlertTitle>Error</AlertTitle>
+                            <AlertDescription>{error}</AlertDescription>
+                        </Alert>
+                    )}
+
+                    {/* Model Status */}
+                    {!serverStatus.modelName && (
+                        <Alert>
+                            <AlertTitle>{t("HttpServer:noModel") || "No Model Loaded"}</AlertTitle>
+                            <AlertDescription>
+                                {t("HttpServer:loadModelFirst") || "Please load a model in the Chat tab first before starting the server."}
+                            </AlertDescription>
+                        </Alert>
+                    )}
+
+                    {/* Server Configuration */}
+                    <div className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="port">{t("HttpServer:port") || "Port"}</Label>
+                                <Input
+                                    id="port"
+                                    type="number"
+                                    value={port}
+                                    onChange={handlePortChange}
+                                    disabled={serverStatus.running}
+                                    min={1}
+                                    max={65535}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label>{t("HttpServer:corsOrigin") || "CORS Origin"}</Label>
+                                <Input
+                                    value={serverStatus.corsOrigin}
+                                    disabled
+                                    className="bg-muted"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Auto-start toggle */}
+                        <div className="flex items-center justify-between">
+                            <div className="space-y-0.5">
+                                <Label>{t("HttpServer:autoStart") || "Auto-start on app launch"}</Label>
+                                <p className="text-sm text-muted-foreground">
+                                    {t("HttpServer:autoStartDesc") || "Automatically start the server when the app opens"}
+                                </p>
+                            </div>
+                            <Switch
+                                checked={autoStart}
+                                onCheckedChange={handleAutoStartChange}
+                            />
+                        </div>
+                    </div>
+
+                    {/* Toggle Button */}
+                    <Button
+                        onClick={handleToggleServer}
+                        disabled={isLoading}
+                        variant={serverStatus.running ? "destructive" : "default"}
+                        className="w-full"
+                        data-testid="toggle-server-btn"
+                    >
+                        {isLoading ? (
+                            <span className="flex items-center gap-2">
+                                <ReloadIcon className="animate-spin" />
+                                {serverStatus.running ? "Stopping..." : "Starting..."}
+                            </span>
+                        ) : serverStatus.running ? (
+                            <span className="flex items-center gap-2">
+                                <Cross2Icon /> {t("HttpServer:stopServer") || "Stop Server"}
+                            </span>
+                        ) : (
+                            <span className="flex items-center gap-2">
+                                <CheckIcon /> {t("HttpServer:startServer") || "Start Server"}
+                            </span>
+                        )}
+                    </Button>
+
+                    {/* API Documentation when running */}
+                    {serverStatus.running && (
+                        <div className="space-y-4 pt-4 border-t">
+                            <h3 className="font-semibold">{t("HttpServer:apiEndpoints") || "API Endpoints"}</h3>
+                            
+                            <div className="space-y-2">
+                                <div className="flex items-center justify-between p-2 bg-muted rounded">
+                                    <code className="text-sm">GET /health</code>
+                                    <span className="text-sm text-muted-foreground">Health check</span>
+                                </div>
+                                <div className="flex items-center justify-between p-2 bg-muted rounded">
+                                    <code className="text-sm">GET /info</code>
+                                    <span className="text-sm text-muted-foreground">Server info</span>
+                                </div>
+                                <div className="flex items-center justify-between p-2 bg-muted rounded">
+                                    <div className="flex items-center gap-2">
+                                        <code className="text-sm">POST /generate</code>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={copyEndpoint}
+                                            className="h-6 px-2"
+                                        >
+                                            {copied ? <CheckIcon className="h-3 w-3" /> : <CopyIcon className="h-3 w-3" />}
+                                        </Button>
+                                    </div>
+                                    <span className="text-sm text-muted-foreground">Generate text</span>
+                                </div>
+                            </div>
+
+                            <div className="space-y-2">
+                                <h4 className="font-medium text-sm">{t("HttpServer:exampleRequest") || "Example Request"}</h4>
+                                <pre className="p-3 bg-neutral-900 text-neutral-100 rounded-lg text-xs overflow-x-auto">
+                                    {exampleCurl}
+                                </pre>
+                            </div>
+
+                            <div className="space-y-2">
+                                <h4 className="font-medium text-sm">{t("HttpServer:requestBody") || "Request Body Schema"}</h4>
+                                <pre className="p-3 bg-neutral-900 text-neutral-100 rounded-lg text-xs overflow-x-auto">
+{`{
+  "prompt": "string (required)",
+  "params": {
+    "temperature": 0.7,    // 0.0 - 2.0
+    "n_predict": 512,      // max tokens
+    "threads": 4,          // CPU threads
+    "ctx_size": 2048       // context size
+  }
+}`}
+                                </pre>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Current Model Info */}
+                    {serverStatus.modelName && (
+                        <div className="pt-4 border-t">
+                            <h3 className="font-semibold mb-2">{t("HttpServer:currentModel") || "Current Model"}</h3>
+                            <div className="p-3 bg-muted rounded-lg">
+                                <p className="text-sm font-mono truncate" title={serverStatus.modelPath}>
+                                    {serverStatus.modelName}
+                                </p>
+                            </div>
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
+        </div>
+    );
+}

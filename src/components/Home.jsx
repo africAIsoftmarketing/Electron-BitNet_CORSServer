@@ -447,6 +447,10 @@ export default function InstructionModel(properties) {
             const filePaths = await window.electron.openFileDialog();
             if (filePaths.length > 0) {
                 setModel(filePaths[0]);
+                // Sync model path with HTTP server
+                if (window.electron?.httpServer?.setModel) {
+                    window.electron.httpServer.setModel(filePaths[0]);
+                }
             }
         } catch (error) {
             console.error("Error opening file dialog:", error);

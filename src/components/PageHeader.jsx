@@ -135,6 +135,11 @@ export default function PageHeader(properties) {
                         text={t("PageHeader:perplexity")}
                         icon="🔬"
                       />
+                      <MenuRow
+                        url="/api-server/index.html"
+                        text={t("PageHeader:apiServer") || "HTTP API Server"}
+                        icon="🌐"
+                      />
                     </CommandGroup>
                   </CommandList>
                 </Command>

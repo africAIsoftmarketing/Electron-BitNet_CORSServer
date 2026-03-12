@@ -11,11 +11,21 @@ import { app, BrowserWindow, Menu, Tray, ipcMain, shell, protocol, dialog } from
 
 import { initApplicationMenu } from "./lib/applicationMenu.js";
 
+// HTTP Server imports
+const httpServer = require('./lib/httpServer.js');
+
 let mainWindow = null;
 let tray = null;
 let inferenceProcess = null;
 let benchmarkProcess = null;
 let perplexityProcess = null;
+
+// HTTP Server settings persistence
+let httpServerSettings = {
+  enabled: false,
+  autoStart: false,
+  port: 3000
+};
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -386,6 +396,54 @@ const createWindow = async () => {
   
   ipcMain.on("stopPerplexity", (event) => {
     terminatePerplexity();
+  });
+
+  // --- HTTP Server IPC Handlers ---
+  ipcMain.handle('httpServer:start', async (event, config) => {
+    try {
+      const result = await httpServer.startServer(config);
+      httpServerSettings.enabled = true;
+      httpServerSettings.port = config?.port || 3000;
+      mainWindow.webContents.send('httpServer:statusChanged', httpServer.getServerStatus());
+      return result;
+    } catch (error) {
+      console.error('Failed to start HTTP server:', error);
+      return { success: false, error: error.message };
+    }
+  });
+
+  ipcMain.handle('httpServer:stop', async () => {
+    try {
+      const result = await httpServer.stopServer();
+      httpServerSettings.enabled = false;
+      mainWindow.webContents.send('httpServer:statusChanged', httpServer.getServerStatus());
+      return result;
+    } catch (error) {
+      console.error('Failed to stop HTTP server:', error);
+      return { success: false, error: error.message };
+    }
+  });
+
+  ipcMain.handle('httpServer:getStatus', async () => {
+    return httpServer.getServerStatus();
+  });
+
+  ipcMain.handle('httpServer:updateConfig', async (event, config) => {
+    return httpServer.updateConfig(config);
+  });
+
+  ipcMain.on('httpServer:setModel', (event, modelPath) => {
+    httpServer.setModelPath(modelPath);
+    mainWindow.webContents.send('httpServer:statusChanged', httpServer.getServerStatus());
+  });
+
+  ipcMain.handle('httpServer:setAutoStart', async (event, autoStart) => {
+    httpServerSettings.autoStart = autoStart;
+    return { success: true, autoStart };
+  });
+
+  ipcMain.handle('httpServer:getSettings', async () => {
+    return httpServerSettings;
   });
 
   tray.on("click", () => {

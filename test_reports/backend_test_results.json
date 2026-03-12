@@ -1,0 +1,130 @@
+{
+  "summary": "Completed testing of Electron-BitNet-CORS HTTP server. 15/15 tests passed.",
+  "total_tests": 15,
+  "passed_tests": 15,
+  "failed_tests": 0,
+  "test_results": [
+    {
+      "test": "Module Exports",
+      "status": "PASS",
+      "message": "All required exports found",
+      "details": {}
+    },
+    {
+      "test": "Default Values",
+      "status": "PASS",
+      "message": "DEFAULT_PORT=3000, DEFAULT_CORS_ORIGIN='*'",
+      "details": {}
+    },
+    {
+      "test": "Astro API Server Page",
+      "status": "PASS",
+      "message": "API server page built successfully",
+      "details": {}
+    },
+    {
+      "test": "Astro Main Page",
+      "status": "PASS",
+      "message": "Main page built successfully",
+      "details": {}
+    },
+    {
+      "test": "Webpack Background",
+      "status": "PASS",
+      "message": "background.js compiled",
+      "details": {}
+    },
+    {
+      "test": "Webpack Preload",
+      "status": "PASS",
+      "message": "preload.js compiled",
+      "details": {}
+    },
+    {
+      "test": "Server Startup",
+      "status": "PASS",
+      "message": "Test server started successfully",
+      "details": {}
+    },
+    {
+      "test": "Health Endpoint",
+      "status": "PASS",
+      "message": "All health checks passed",
+      "details": {
+        "status": "ok",
+        "modelLoaded": false,
+        "modelPath": null,
+        "port": 3000,
+        "timestamp": "2026-03-12T18:56:21.589Z"
+      }
+    },
+    {
+      "test": "Info Endpoint",
+      "status": "PASS",
+      "message": "All info checks passed",
+      "details": {
+        "name": "Electron-BitNet-CORS",
+        "version": "0.4.0",
+        "endpoints": [
+          {
+            "method": "GET",
+            "path": "/health",
+            "description": "Health check"
+          },
+          {
+            "method": "GET",
+            "path": "/info",
+            "description": "Server information"
+          },
+          {
+            "method": "POST",
+            "path": "/generate",
+            "description": "Generate text from prompt"
+          }
+        ],
+        "config": {
+          "threads": 4,
+          "ctxSize": 2048,
+          "corsOrigin": "*"
+        }
+      }
+    },
+    {
+      "test": "Generate Missing Prompt",
+      "status": "PASS",
+      "message": "400 error for missing prompt",
+      "details": {}
+    },
+    {
+      "test": "Generate Empty Prompt",
+      "status": "PASS",
+      "message": "400 error for empty prompt",
+      "details": {}
+    },
+    {
+      "test": "Generate No Model",
+      "status": "PASS",
+      "message": "503 error when model not loaded",
+      "details": {}
+    },
+    {
+      "test": "Generate CORS on Error",
+      "status": "PASS",
+      "message": "CORS headers present on error responses",
+      "details": {}
+    },
+    {
+      "test": "CORS Preflight",
+      "status": "PASS",
+      "message": "CORS preflight working correctly",
+      "details": {}
+    },
+    {
+      "test": "Server Shutdown",
+      "status": "PASS",
+      "message": "Server stopped successfully",
+      "details": {}
+    }
+  ],
+  "timestamp": "2026-03-12T18:56:21.614537"
+}

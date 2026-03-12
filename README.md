@@ -1,6 +1,6 @@
-# Electron-BitNet
+# Electron-BitNet-CORS
 
-Running [Microsoft's BitNet](https://github.com/microsoft/BitNet) via [Astro](https://astro.build/), [React](https://react.dev/) & [Electron](https://www.electronjs.org/)!
+Running [Microsoft's BitNet](https://github.com/microsoft/BitNet) via [Astro](https://astro.build/), [React](https://react.dev/) & [Electron](https://www.electronjs.org/) with **CORS-enabled HTTP API** for external access!
 
 ![image](https://github.com/user-attachments/assets/d8af4105-7ca6-49b6-9b6c-5ead7f332b11)
 
@@ -10,6 +10,68 @@ Running [Microsoft's BitNet](https://github.com/microsoft/BitNet) via [Astro](ht
 * Benchmark BitNet models
 * Calculate BitNet model perplexity
 * Switch between multiple languages
+* **NEW: HTTP API Server** - Expose model inference to external applications via REST API
+
+## HTTP API Server (v0.4.0+)
+
+The app includes a built-in CORS-enabled HTTP server that allows external applications, scripts, or browsers to query the BitNet model.
+
+### Enabling the API Server
+
+1. Load a model in the Chat tab
+2. Navigate to "HTTP API Server" from the menu
+3. Configure the port (default: 3000)
+4. Click "Start Server"
+
+### API Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/health` | GET | Health check and server status |
+| `/info` | GET | Server information and available endpoints |
+| `/generate` | POST | Generate text from prompt |
+
+### Example Request
+
+```bash
+curl -X POST http://localhost:3000/generate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "Hello, how are you?",
+    "params": {
+      "temperature": 0.7,
+      "n_predict": 256
+    }
+  }'
+```
+
+### Response Format
+
+```json
+{
+  "success": true,
+  "prompt": "Hello, how are you?",
+  "response": "I'm doing well, thank you for asking!...",
+  "stats": {
+    "tokens_generated": 50,
+    "time_ms": 1234
+  }
+}
+```
+
+### Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `prompt` | string | required | Input text for generation |
+| `params.temperature` | number | 0.7 | Sampling temperature (0.0-2.0) |
+| `params.n_predict` | number | 512 | Maximum tokens to generate |
+| `params.threads` | number | 4 | CPU threads to use |
+| `params.ctx_size` | number | 2048 | Context size |
+
+### CORS Configuration
+
+By default, the server allows all origins (`*`). This is suitable for development. For production use cases with specific security requirements, modify the CORS settings in the source code.
 
 ## How to setup this application
 
@@ -32,6 +94,22 @@ Reference project: https://github.com/microsoft/BitNet
 ---
 
 Note: At the moment only Windows is supported, Linux support may come in the future.
+
+---
+
+## Building the Windows Installer
+
+See [installer/README.md](installer/README.md) for detailed instructions on building the Windows installer using Inno Setup.
+
+Quick build commands:
+```bash
+npm install
+npm run build:astro
+npm run compile
+npm run dist:windows-latest
+```
+
+Then compile `installer/electron-bitnet-cors.iss` with Inno Setup Compiler.
 
 ---
 

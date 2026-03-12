@@ -1,0 +1,18 @@
+{
+    "title": "HTTP API Server",
+    "description": "Enable external access to BitNet model inference via HTTP API. This allows other applications, scripts, or browsers to query the model.",
+    "running": "Server Running",
+    "stopped": "Server Stopped",
+    "noModel": "No Model Loaded",
+    "loadModelFirst": "Please load a model in the Chat tab first before starting the server.",
+    "port": "Port",
+    "corsOrigin": "CORS Origin",
+    "autoStart": "Auto-start on app launch",
+    "autoStartDesc": "Automatically start the server when the app opens",
+    "startServer": "Start Server",
+    "stopServer": "Stop Server",
+    "apiEndpoints": "API Endpoints",
+    "exampleRequest": "Example Request",
+    "requestBody": "Request Body Schema",
+    "currentModel": "Current Model"
+}

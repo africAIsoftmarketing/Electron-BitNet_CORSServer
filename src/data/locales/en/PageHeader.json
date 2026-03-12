@@ -15,6 +15,7 @@
   "index": "Inference Dashboard",
   "benchmark": "Benchmark Models",
   "perplexity": "Calculate Perplexity",
+  "apiServer": "HTTP API Server",
   "back": "Go back",
   "llmFunctionality": "LLM Functionality",
   "about": "About"

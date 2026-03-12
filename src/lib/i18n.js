@@ -8,6 +8,7 @@ const pages = [
   "PageHeader",
   "Benchmark",
   "Perplexity",
+  "HttpServer",
 ];
 
 const locale = persistentAtom("locale", "en");
