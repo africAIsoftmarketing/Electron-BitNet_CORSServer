@@ -31,11 +31,20 @@ Add a CORS-enabled HTTP server feature to Electron-BitNet that exposes the BitNe
 - Endpoints: `/health`, `/info`, `/generate`
 - Async inference wrapper around llama-cli.exe
 - Configurable port, threads, context size
+- **API Key Authentication** with Bearer token support
+
+### API Key Authentication
+- Enable/disable toggle in UI
+- Auto-generated keys with `bitnet_` prefix + 48 hex chars
+- Regenerate key functionality
+- `/health` endpoint always accessible without auth
+- 401/403 proper error responses
 
 ### IPC Integration (`background.js`, `preload.js`)
 - Server start/stop/status IPC handlers
 - Model path synchronization
 - Auto-start settings persistence
+- API key enable/disable/regenerate handlers
 
 ### UI Component (`HttpServerSettings.jsx`)
 - Server toggle with status indicator
@@ -58,10 +67,11 @@ Add a CORS-enabled HTTP server feature to Electron-BitNet that exposes the BitNe
 - Updated package.json and electron-builder config
 
 ## Test Status
-- All 22 backend tests passed
+- All 31+ backend tests passed (iterations 1 & 2)
 - Module exports verified
 - API endpoints tested
 - CORS headers confirmed
+- API Key authentication tested
 - Build verification complete
 
 ## Prioritized Backlog
@@ -71,12 +81,12 @@ Add a CORS-enabled HTTP server feature to Electron-BitNet that exposes the BitNe
 - [x] UI toggle component
 - [x] IPC integration
 - [x] Inno Setup script
+- [x] API Key authentication
 
 ### P1 (Future)
-- [ ] Auto-start server on app launch
+- [ ] Auto-start server on app launch (settings persist, implementation pending)
 - [ ] CORS origin whitelist configuration UI
 - [ ] Rate limiting for API endpoints
-- [ ] API key authentication option
 
 ### P2 (Nice-to-have)
 - [ ] Streaming responses via SSE
