@@ -81,6 +81,9 @@ contextBridge.exposeInMainWorld("electron", {
     setModel: (modelPath) => ipcRenderer.send("httpServer:setModel", modelPath),
     setAutoStart: async (autoStart) => ipcRenderer.invoke("httpServer:setAutoStart", autoStart),
     getSettings: async () => ipcRenderer.invoke("httpServer:getSettings"),
+    setApiKeyEnabled: async (enabled) => ipcRenderer.invoke("httpServer:setApiKeyEnabled", enabled),
+    regenerateApiKey: async () => ipcRenderer.invoke("httpServer:regenerateApiKey"),
+    setApiKey: async (key) => ipcRenderer.invoke("httpServer:setApiKey", key),
     onStatusChanged: (func) => {
       const listener = (event, status) => func(status);
       ipcRenderer.on("httpServer:statusChanged", listener);

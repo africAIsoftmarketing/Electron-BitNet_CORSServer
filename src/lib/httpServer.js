@@ -18,6 +18,7 @@ let currentInferenceProcess = null;
 // Default configuration
 const DEFAULT_PORT = 3000;
 const DEFAULT_CORS_ORIGIN = '*';
+const crypto = require('crypto');
 
 // Server state
 let serverConfig = {
@@ -26,8 +27,55 @@ let serverConfig = {
     modelPath: null,
     threads: 4,
     ctxSize: 2048,
-    enabled: false
+    enabled: false,
+    apiKeyEnabled: false,
+    apiKey: null
 };
+
+// Generate a random API key
+function generateApiKey() {
+    return 'bitnet_' + crypto.randomBytes(24).toString('hex');
+}
+
+// Validate API key middleware
+function apiKeyAuth(req, res, next) {
+    // Skip auth if not enabled
+    if (!serverConfig.apiKeyEnabled || !serverConfig.apiKey) {
+        return next();
+    }
+    
+    // Allow health endpoint without auth
+    if (req.path === '/health') {
+        return next();
+    }
+    
+    const authHeader = req.headers.authorization;
+    
+    if (!authHeader) {
+        return res.status(401).json({
+            error: 'Unauthorized',
+            message: 'API key required. Include Authorization: Bearer <api_key> header.'
+        });
+    }
+    
+    const parts = authHeader.split(' ');
+    if (parts.length !== 2 || parts[0] !== 'Bearer') {
+        return res.status(401).json({
+            error: 'Unauthorized',
+            message: 'Invalid authorization format. Use: Bearer <api_key>'
+        });
+    }
+    
+    const providedKey = parts[1];
+    if (providedKey !== serverConfig.apiKey) {
+        return res.status(403).json({
+            error: 'Forbidden',
+            message: 'Invalid API key'
+        });
+    }
+    
+    next();
+}
 
 // Create Express app
 function createApp() {
@@ -44,13 +92,17 @@ function createApp() {
     // JSON body parser
     expressApp.use(express.json({ limit: '10mb' }));
     
-    // Health check endpoint
+    // API key authentication middleware
+    expressApp.use(apiKeyAuth);
+    
+    // Health check endpoint (always accessible)
     expressApp.get('/health', (req, res) => {
         res.json({
             status: 'ok',
             modelLoaded: !!serverConfig.modelPath,
             modelPath: serverConfig.modelPath ? path.basename(serverConfig.modelPath) : null,
             port: serverConfig.port,
+            authEnabled: serverConfig.apiKeyEnabled,
             timestamp: new Date().toISOString()
         });
     });
@@ -61,14 +113,15 @@ function createApp() {
             name: 'Electron-BitNet-CORS',
             version: '0.4.0',
             endpoints: [
-                { method: 'GET', path: '/health', description: 'Health check' },
+                { method: 'GET', path: '/health', description: 'Health check (no auth required)' },
                 { method: 'GET', path: '/info', description: 'Server information' },
                 { method: 'POST', path: '/generate', description: 'Generate text from prompt' }
             ],
             config: {
                 threads: serverConfig.threads,
                 ctxSize: serverConfig.ctxSize,
-                corsOrigin: serverConfig.corsOrigin
+                corsOrigin: serverConfig.corsOrigin,
+                authEnabled: serverConfig.apiKeyEnabled
             }
         });
     });
@@ -287,7 +340,9 @@ function getServerStatus() {
         modelName: serverConfig.modelPath ? path.basename(serverConfig.modelPath) : null,
         corsOrigin: serverConfig.corsOrigin,
         threads: serverConfig.threads,
-        ctxSize: serverConfig.ctxSize
+        ctxSize: serverConfig.ctxSize,
+        apiKeyEnabled: serverConfig.apiKeyEnabled,
+        apiKey: serverConfig.apiKey
     };
 }
 
@@ -302,12 +357,40 @@ function setModelPath(modelPath) {
     serverConfig.modelPath = modelPath;
 }
 
+// Enable/disable API key authentication
+function setApiKeyEnabled(enabled) {
+    serverConfig.apiKeyEnabled = enabled;
+    if (enabled && !serverConfig.apiKey) {
+        serverConfig.apiKey = generateApiKey();
+    }
+    return {
+        enabled: serverConfig.apiKeyEnabled,
+        apiKey: serverConfig.apiKey
+    };
+}
+
+// Regenerate API key
+function regenerateApiKey() {
+    serverConfig.apiKey = generateApiKey();
+    return serverConfig.apiKey;
+}
+
+// Set custom API key
+function setApiKey(key) {
+    serverConfig.apiKey = key;
+    return serverConfig.apiKey;
+}
+
 module.exports = {
     startServer,
     stopServer,
     getServerStatus,
     updateConfig,
     setModelPath,
+    setApiKeyEnabled,
+    regenerateApiKey,
+    setApiKey,
+    generateApiKey,
     DEFAULT_PORT,
     DEFAULT_CORS_ORIGIN
 };

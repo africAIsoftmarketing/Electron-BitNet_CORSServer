@@ -1,0 +1,82 @@
+{
+  "summary": "Comprehensive feature validation completed. 12/12 tests passed.",
+  "total_tests": 12,
+  "passed_tests": 12,
+  "failed_tests": 0,
+  "failed_features": [],
+  "test_results": [
+    {
+      "test": "Server Startup",
+      "status": "PASS",
+      "message": "Validation server started successfully",
+      "details": {}
+    },
+    {
+      "test": "generateApiKey() creates key starting with 'bitnet_'",
+      "status": "PASS",
+      "message": "Generated: bitnet_d3837d2cddf1a...",
+      "details": {}
+    },
+    {
+      "test": "setApiKeyEnabled(true) enables auth and generates key",
+      "status": "PASS",
+      "message": "Auth enabled, key generated: bitnet_594049f23e89d...",
+      "details": {}
+    },
+    {
+      "test": "regenerateApiKey() creates new unique key",
+      "status": "PASS",
+      "message": "New key: bitnet_146e283caeb18..., Old: bitnet_594049f23e89d...",
+      "details": {}
+    },
+    {
+      "test": "setApiKey() allows setting custom key",
+      "status": "PASS",
+      "message": "Custom key set: my_custom_test_key_123456",
+      "details": {}
+    },
+    {
+      "test": "GET /health works without auth when auth enabled",
+      "status": "PASS",
+      "message": "Health endpoint bypasses auth correctly",
+      "details": {}
+    },
+    {
+      "test": "GET /info returns 401 without auth when auth enabled",
+      "status": "PASS",
+      "message": "Info endpoint requires auth correctly",
+      "details": {}
+    },
+    {
+      "test": "GET /info returns 403 with wrong Bearer token",
+      "status": "PASS",
+      "message": "Info endpoint rejects invalid tokens correctly",
+      "details": {}
+    },
+    {
+      "test": "POST /generate returns 401 without auth when auth enabled",
+      "status": "PASS",
+      "message": "Generate endpoint requires auth correctly",
+      "details": {}
+    },
+    {
+      "test": "All endpoints work with valid Bearer token",
+      "status": "PASS",
+      "message": "All endpoints accept valid Bearer tokens",
+      "details": {}
+    },
+    {
+      "test": "When auth disabled, no token required",
+      "status": "PASS",
+      "message": "All endpoints accessible without auth when disabled",
+      "details": {}
+    },
+    {
+      "test": "Server Shutdown",
+      "status": "PASS",
+      "message": "Server stopped successfully",
+      "details": {}
+    }
+  ],
+  "timestamp": "2026-03-12T19:10:49.624540"
+}

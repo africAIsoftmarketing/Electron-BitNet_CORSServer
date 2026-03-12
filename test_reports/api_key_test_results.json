@@ -1,0 +1,69 @@
+{
+  "summary": "Completed API key authentication testing. 10/10 tests passed.",
+  "total_tests": 10,
+  "passed_tests": 10,
+  "failed_tests": 0,
+  "test_results": [
+    {
+      "test": "Server Startup",
+      "status": "PASS",
+      "message": "Test servers started successfully",
+      "details": {}
+    },
+    {
+      "test": "Generate API Key",
+      "status": "PASS",
+      "message": "Generated valid key: bitnet_098a2511...",
+      "details": {}
+    },
+    {
+      "test": "Set API Key Enabled",
+      "status": "PASS",
+      "message": "Function works correctly for enable/disable",
+      "details": {}
+    },
+    {
+      "test": "Regenerate API Key",
+      "status": "PASS",
+      "message": "Successfully regenerated key: bitnet_1801a653...",
+      "details": {}
+    },
+    {
+      "test": "Set Custom API Key",
+      "status": "PASS",
+      "message": "Custom API key set successfully",
+      "details": {}
+    },
+    {
+      "test": "Health Endpoint Bypass",
+      "status": "PASS",
+      "message": "Health endpoint accessible without auth when auth enabled",
+      "details": {}
+    },
+    {
+      "test": "Info Endpoint Auth",
+      "status": "PASS",
+      "message": "Info endpoint auth working: 401 without auth, 403 with wrong token, 200 with valid token",
+      "details": {}
+    },
+    {
+      "test": "Generate Endpoint Auth",
+      "status": "PASS",
+      "message": "Generate endpoint auth working correctly",
+      "details": {}
+    },
+    {
+      "test": "Auth Disabled Behavior",
+      "status": "PASS",
+      "message": "All endpoints accessible without auth when disabled",
+      "details": {}
+    },
+    {
+      "test": "Server Shutdown",
+      "status": "PASS",
+      "message": "Servers stopped successfully",
+      "details": {}
+    }
+  ],
+  "timestamp": "2026-03-12T19:08:59.941833"
+}

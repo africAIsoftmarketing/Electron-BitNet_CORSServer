@@ -14,5 +14,10 @@
     "apiEndpoints": "API Endpoints",
     "exampleRequest": "Example Request",
     "requestBody": "Request Body Schema",
-    "currentModel": "Current Model"
+    "currentModel": "Current Model",
+    "apiKeyAuth": "API Key Authentication",
+    "apiKeyAuthDesc": "Require Bearer token for API access (except /health)",
+    "yourApiKey": "Your API Key",
+    "regenerateKey": "Generate new key",
+    "apiKeyUsage": "Include in requests: Authorization: Bearer <your-api-key>"
 }

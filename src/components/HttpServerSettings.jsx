@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n as i18nInstance, locale } from "@/lib/i18n.js";
-import { GlobeIcon, CheckIcon, Cross2Icon, ReloadIcon, CopyIcon } from '@radix-ui/react-icons';
+import { GlobeIcon, CheckIcon, Cross2Icon, ReloadIcon, CopyIcon, LockClosedIcon, LockOpen1Icon, EyeOpenIcon, EyeClosedIcon } from '@radix-ui/react-icons';
 
 import {
     Card,
@@ -31,14 +31,18 @@ export default function HttpServerSettings() {
         modelName: null,
         corsOrigin: '*',
         threads: 4,
-        ctxSize: 2048
+        ctxSize: 2048,
+        apiKeyEnabled: false,
+        apiKey: null
     });
     
     const [port, setPort] = useState(3000);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
     const [copied, setCopied] = useState(false);
+    const [copiedKey, setCopiedKey] = useState(false);
     const [autoStart, setAutoStart] = useState(false);
+    const [showApiKey, setShowApiKey] = useState(false);
 
     // Fetch initial status
     useEffect(() => {
@@ -114,6 +118,38 @@ export default function HttpServerSettings() {
         }
     }, []);
 
+    const handleApiKeyToggle = useCallback(async (checked) => {
+        if (!window.electron?.httpServer) return;
+        
+        try {
+            const result = await window.electron.httpServer.setApiKeyEnabled(checked);
+            const status = await window.electron.httpServer.getStatus();
+            setServerStatus(status);
+        } catch (err) {
+            console.error('Failed to toggle API key:', err);
+        }
+    }, []);
+
+    const handleRegenerateApiKey = useCallback(async () => {
+        if (!window.electron?.httpServer) return;
+        
+        try {
+            await window.electron.httpServer.regenerateApiKey();
+            const status = await window.electron.httpServer.getStatus();
+            setServerStatus(status);
+        } catch (err) {
+            console.error('Failed to regenerate API key:', err);
+        }
+    }, []);
+
+    const copyApiKey = useCallback(() => {
+        if (!serverStatus.apiKey) return;
+        navigator.clipboard.writeText(serverStatus.apiKey).then(() => {
+            setCopiedKey(true);
+            setTimeout(() => setCopiedKey(false), 2000);
+        });
+    }, [serverStatus.apiKey]);
+
     const copyEndpoint = useCallback(() => {
         const endpoint = `http://localhost:${serverStatus.port}/generate`;
         navigator.clipboard.writeText(endpoint).then(() => {
@@ -122,7 +158,12 @@ export default function HttpServerSettings() {
         });
     }, [serverStatus.port]);
 
-    const exampleCurl = `curl -X POST http://localhost:${serverStatus.port}/generate \\
+    const exampleCurl = serverStatus.apiKeyEnabled && serverStatus.apiKey
+        ? `curl -X POST http://localhost:${serverStatus.port}/generate \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer ${serverStatus.apiKey}" \\
+  -d '{"prompt": "Hello, how are you?", "params": {"temperature": 0.7, "n_predict": 256}}'`
+        : `curl -X POST http://localhost:${serverStatus.port}/generate \\
   -H "Content-Type: application/json" \\
   -d '{"prompt": "Hello, how are you?", "params": {"temperature": 0.7, "n_predict": 256}}'`;
 
@@ -217,6 +258,80 @@ export default function HttpServerSettings() {
                                 checked={autoStart}
                                 onCheckedChange={handleAutoStartChange}
                             />
+                        </div>
+
+                        {/* API Key Authentication */}
+                        <div className="space-y-4 pt-4 border-t">
+                            <div className="flex items-center justify-between">
+                                <div className="space-y-0.5">
+                                    <div className="flex items-center gap-2">
+                                        {serverStatus.apiKeyEnabled ? (
+                                            <LockClosedIcon className="h-4 w-4 text-green-500" />
+                                        ) : (
+                                            <LockOpen1Icon className="h-4 w-4 text-muted-foreground" />
+                                        )}
+                                        <Label>{t("HttpServer:apiKeyAuth") || "API Key Authentication"}</Label>
+                                    </div>
+                                    <p className="text-sm text-muted-foreground">
+                                        {t("HttpServer:apiKeyAuthDesc") || "Require Bearer token for API access (except /health)"}
+                                    </p>
+                                </div>
+                                <Switch
+                                    checked={serverStatus.apiKeyEnabled}
+                                    onCheckedChange={handleApiKeyToggle}
+                                    data-testid="api-key-toggle"
+                                />
+                            </div>
+
+                            {serverStatus.apiKeyEnabled && serverStatus.apiKey && (
+                                <div className="space-y-2">
+                                    <Label>{t("HttpServer:yourApiKey") || "Your API Key"}</Label>
+                                    <div className="flex gap-2">
+                                        <div className="relative flex-1">
+                                            <Input
+                                                type={showApiKey ? "text" : "password"}
+                                                value={serverStatus.apiKey}
+                                                readOnly
+                                                className="pr-20 font-mono text-sm"
+                                            />
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                className="absolute right-1 top-1/2 -translate-y-1/2 h-7 px-2"
+                                                onClick={() => setShowApiKey(!showApiKey)}
+                                            >
+                                                {showApiKey ? (
+                                                    <EyeClosedIcon className="h-4 w-4" />
+                                                ) : (
+                                                    <EyeOpenIcon className="h-4 w-4" />
+                                                )}
+                                            </Button>
+                                        </div>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={copyApiKey}
+                                            className="px-3"
+                                            data-testid="copy-api-key-btn"
+                                        >
+                                            {copiedKey ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
+                                        </Button>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={handleRegenerateApiKey}
+                                            className="px-3"
+                                            title={t("HttpServer:regenerateKey") || "Generate new key"}
+                                            data-testid="regenerate-api-key-btn"
+                                        >
+                                            <ReloadIcon className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                    <p className="text-xs text-muted-foreground">
+                                        {t("HttpServer:apiKeyUsage") || "Include in requests: Authorization: Bearer <your-api-key>"}
+                                    </p>
+                                </div>
+                            )}
                         </div>
                     </div>
 

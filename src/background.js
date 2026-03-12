@@ -446,6 +446,24 @@ const createWindow = async () => {
     return httpServerSettings;
   });
 
+  ipcMain.handle('httpServer:setApiKeyEnabled', async (event, enabled) => {
+    const result = httpServer.setApiKeyEnabled(enabled);
+    mainWindow.webContents.send('httpServer:statusChanged', httpServer.getServerStatus());
+    return result;
+  });
+
+  ipcMain.handle('httpServer:regenerateApiKey', async () => {
+    const newKey = httpServer.regenerateApiKey();
+    mainWindow.webContents.send('httpServer:statusChanged', httpServer.getServerStatus());
+    return newKey;
+  });
+
+  ipcMain.handle('httpServer:setApiKey', async (event, key) => {
+    const result = httpServer.setApiKey(key);
+    mainWindow.webContents.send('httpServer:statusChanged', httpServer.getServerStatus());
+    return result;
+  });
+
   tray.on("click", () => {
     mainWindow?.setAlwaysOnTop(true);
     mainWindow?.show();

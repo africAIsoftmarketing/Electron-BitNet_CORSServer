@@ -1,0 +1,63 @@
+{
+  "summary": "Completed API key edge case testing. 9/9 tests passed.",
+  "total_tests": 9,
+  "passed_tests": 9,
+  "failed_tests": 0,
+  "test_results": [
+    {
+      "test": "Server Startup",
+      "status": "PASS",
+      "message": "Test server started successfully",
+      "details": {}
+    },
+    {
+      "test": "Invalid Auth Formats",
+      "status": "PASS",
+      "message": "All invalid auth formats properly rejected with 401",
+      "details": {}
+    },
+    {
+      "test": "Case Sensitivity",
+      "status": "PASS",
+      "message": "Bearer token is case-sensitive as expected",
+      "details": {}
+    },
+    {
+      "test": "Empty Key Handling",
+      "status": "PASS",
+      "message": "Empty key handled appropriately",
+      "details": {}
+    },
+    {
+      "test": "Long Key Handling",
+      "status": "PASS",
+      "message": "Long API keys handled correctly",
+      "details": {}
+    },
+    {
+      "test": "Special Characters in Keys",
+      "status": "PASS",
+      "message": "Keys with special characters work correctly",
+      "details": {}
+    },
+    {
+      "test": "Concurrent Operations",
+      "status": "PASS",
+      "message": "Generated 15 unique keys concurrently",
+      "details": {}
+    },
+    {
+      "test": "Key Format Validation",
+      "status": "PASS",
+      "message": "All 10 generated keys have correct format",
+      "details": {}
+    },
+    {
+      "test": "Server Shutdown",
+      "status": "PASS",
+      "message": "Server stopped successfully",
+      "details": {}
+    }
+  ],
+  "timestamp": "2026-03-12T19:09:49.873330"
+}

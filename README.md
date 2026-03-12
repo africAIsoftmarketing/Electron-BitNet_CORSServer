@@ -73,6 +73,27 @@ curl -X POST http://localhost:3000/generate \
 
 By default, the server allows all origins (`*`). This is suitable for development. For production use cases with specific security requirements, modify the CORS settings in the source code.
 
+### API Key Authentication (v0.4.0+)
+
+The server supports optional Bearer token authentication to secure your API:
+
+1. Go to "HTTP API Server" in the menu
+2. Enable "API Key Authentication"
+3. Copy your generated API key
+4. Include it in requests:
+
+```bash
+curl -X POST http://localhost:3000/generate \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer bitnet_your_api_key_here" \
+  -d '{"prompt": "Hello!", "params": {"temperature": 0.7}}'
+```
+
+**Notes:**
+- The `/health` endpoint is always accessible without authentication
+- You can regenerate the API key at any time
+- When auth is disabled, no Bearer token is required
+
 ## How to setup this application
 
 - Use python to prepare 1-bit models
