@@ -28,13 +28,22 @@ Add a CORS-enabled HTTP server feature to Electron-BitNet that exposes the BitNe
 
 ### HTTP Server Module (`/app/src/lib/httpServer.js`)
 - Express.js server with CORS middleware
-- Endpoints: `/health`, `/info`, `/generate`, `/generate/batch`, `/generate/async`, `/jobs`
+- **OpenAI-Compatible API**: `/v1/models`, `/v1/chat/completions`, `/v1/completions`
+- Native endpoints: `/health`, `/info`, `/generate`, `/generate/batch`, `/generate/async`, `/jobs`
 - Async inference wrapper around llama-cli.exe
 - Configurable port, threads, context size
 - **API Key Authentication** with Bearer token support
 - **GPU Acceleration** via configurable `-ngl` parameter
 - **Batch Inference** for processing multiple prompts
 - **Async Job Queue** with parallel processing support
+
+### OpenAI-Compatible API
+- `GET /v1/models` - List available models
+- `POST /v1/chat/completions` - Chat completions with messages array
+- `POST /v1/completions` - Text completions with prompt
+- Full OpenAI response format (id, object, created, model, choices, usage)
+- OpenAI error format (error.message, error.type, error.code)
+- Works with OpenAI Python/Node.js SDKs
 
 ### Batch & Parallel Processing
 - `POST /generate/batch` - Process up to 100 prompts (sequential or parallel)
@@ -85,14 +94,15 @@ Add a CORS-enabled HTTP server feature to Electron-BitNet that exposes the BitNe
 - Updated package.json and electron-builder config
 
 ## Test Status
-- All 86+ backend tests passed (iterations 1-4)
+- All 107+ backend tests passed (iterations 1-5)
 - Module exports verified
-- API endpoints tested (single, batch, async)
+- API endpoints tested (single, batch, async, OpenAI)
 - CORS headers confirmed
 - API Key authentication tested
 - GPU acceleration tested
 - Batch inference tested
 - Job queue management tested
+- OpenAI API compatibility tested
 - Build verification complete
 
 ## Prioritized Backlog
@@ -106,12 +116,13 @@ Add a CORS-enabled HTTP server feature to Electron-BitNet that exposes the BitNe
 - [x] GPU acceleration support
 - [x] Batch inference support
 - [x] Async job queue with parallel processing
+- [x] OpenAI-compatible API endpoints
 
 ### P1 (Future)
 - [ ] Auto-start server on app launch (settings persist, implementation pending)
 - [ ] CORS origin whitelist configuration UI
 - [ ] Rate limiting for API endpoints
-- [ ] WebSocket support for streaming responses
+- [ ] WebSocket/SSE streaming for real-time responses
 
 ### P2 (Nice-to-have)
 - [ ] Streaming responses via SSE
