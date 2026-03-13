@@ -1,0 +1,114 @@
+{
+  "summary": "Completed testing of OpenAI-compatible API endpoints. 17/17 tests passed.",
+  "total_tests": 17,
+  "passed_tests": 17,
+  "failed_tests": 0,
+  "test_results": [
+    {
+      "test": "Server Startup",
+      "status": "PASS",
+      "message": "Test server started successfully",
+      "details": {}
+    },
+    {
+      "test": "OpenAI Compatible Info",
+      "status": "PASS",
+      "message": "openai_compatible=true and v1 endpoints listed",
+      "details": {}
+    },
+    {
+      "test": "V1 Models Endpoint",
+      "status": "PASS",
+      "message": "OpenAI-compatible models response format",
+      "details": {
+        "object": "list",
+        "data": []
+      }
+    },
+    {
+      "test": "Chat Missing Messages",
+      "status": "PASS",
+      "message": "400 error for missing messages with proper format",
+      "details": {}
+    },
+    {
+      "test": "Chat Empty Messages",
+      "status": "PASS",
+      "message": "400 error for empty messages array",
+      "details": {}
+    },
+    {
+      "test": "Chat Non-Array Messages",
+      "status": "PASS",
+      "message": "400 error for non-array messages",
+      "details": {}
+    },
+    {
+      "test": "Chat Stream Error",
+      "status": "PASS",
+      "message": "503 error for no model (stream validation would happen after model is loaded)",
+      "details": {}
+    },
+    {
+      "test": "Chat No Model Error",
+      "status": "PASS",
+      "message": "503 error for no model with proper OpenAI error format",
+      "details": {}
+    },
+    {
+      "test": "Completions Missing Prompt",
+      "status": "PASS",
+      "message": "400 error for missing prompt with proper format",
+      "details": {}
+    },
+    {
+      "test": "Completions Stream Error",
+      "status": "PASS",
+      "message": "503 error for no model (stream validation would happen after model is loaded)",
+      "details": {}
+    },
+    {
+      "test": "Completions No Model Error",
+      "status": "PASS",
+      "message": "503 error for no model with proper OpenAI error format",
+      "details": {}
+    },
+    {
+      "test": "Chat Completions Error Format",
+      "status": "PASS",
+      "message": "Proper OpenAI error format",
+      "details": {}
+    },
+    {
+      "test": "Completions Error Format",
+      "status": "PASS",
+      "message": "Proper OpenAI error format",
+      "details": {}
+    },
+    {
+      "test": "CORS /v1/models",
+      "status": "PASS",
+      "message": "CORS headers present",
+      "details": {}
+    },
+    {
+      "test": "CORS /v1/chat/completions",
+      "status": "PASS",
+      "message": "CORS headers present",
+      "details": {}
+    },
+    {
+      "test": "CORS /v1/completions",
+      "status": "PASS",
+      "message": "CORS headers present",
+      "details": {}
+    },
+    {
+      "test": "Server Shutdown",
+      "status": "PASS",
+      "message": "Server stopped successfully",
+      "details": {}
+    }
+  ],
+  "timestamp": "2026-03-13T00:39:03.744309"
+}

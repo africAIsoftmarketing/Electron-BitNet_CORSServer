@@ -152,6 +152,56 @@ async function processJob(job) {
     }
 }
 
+// Generate unique ID for OpenAI responses
+function generateOpenAIId(prefix = 'chatcmpl') {
+    return `${prefix}-${crypto.randomBytes(12).toString('hex')}`;
+}
+
+// Convert messages array to prompt string
+function messagesToPrompt(messages) {
+    if (!messages || !Array.isArray(messages)) return '';
+    
+    let prompt = '';
+    for (const msg of messages) {
+        const role = msg.role || 'user';
+        const content = msg.content || '';
+        
+        if (role === 'system') {
+            prompt += `System: ${content}\n\n`;
+        } else if (role === 'user') {
+            prompt += `User: ${content}\n\n`;
+        } else if (role === 'assistant') {
+            prompt += `Assistant: ${content}\n\n`;
+        }
+    }
+    prompt += 'Assistant: ';
+    return prompt;
+}
+
+// Estimate token count (rough approximation)
+function estimateTokens(text) {
+    if (!text) return 0;
+    // Rough estimate: ~4 characters per token for English
+    return Math.ceil(text.length / 4);
+}
+
+// Get model info for OpenAI format
+function getModelInfo() {
+    const modelName = serverConfig.modelPath 
+        ? path.basename(serverConfig.modelPath, '.gguf')
+        : 'bitnet-b1.58-2B-4T';
+    
+    return {
+        id: modelName,
+        object: 'model',
+        created: Math.floor(Date.now() / 1000),
+        owned_by: 'local',
+        permission: [],
+        root: modelName,
+        parent: null
+    };
+}
+
 // Create Express app
 function createApp() {
     const expressApp = express();
@@ -187,6 +237,7 @@ function createApp() {
         res.json({
             name: 'Electron-BitNet-CORS',
             version: '0.4.0',
+            openai_compatible: true,
             endpoints: [
                 { method: 'GET', path: '/health', description: 'Health check (no auth required)' },
                 { method: 'GET', path: '/info', description: 'Server information' },
@@ -195,7 +246,10 @@ function createApp() {
                 { method: 'POST', path: '/generate/async', description: 'Submit async job, returns job ID' },
                 { method: 'GET', path: '/jobs/:jobId', description: 'Get async job status/result' },
                 { method: 'GET', path: '/jobs', description: 'List all jobs' },
-                { method: 'DELETE', path: '/jobs/:jobId', description: 'Cancel/delete a job' }
+                { method: 'DELETE', path: '/jobs/:jobId', description: 'Cancel/delete a job' },
+                { method: 'GET', path: '/v1/models', description: 'OpenAI: List models' },
+                { method: 'POST', path: '/v1/chat/completions', description: 'OpenAI: Chat completions' },
+                { method: 'POST', path: '/v1/completions', description: 'OpenAI: Text completions' }
             ],
             config: {
                 threads: serverConfig.threads,
@@ -211,6 +265,238 @@ function createApp() {
                 totalJobsTracked: activeJobs.size
             }
         });
+    });
+    
+    // ============================================
+    // OpenAI-Compatible API Endpoints
+    // ============================================
+    
+    // GET /v1/models - List available models
+    expressApp.get('/v1/models', (req, res) => {
+        const model = getModelInfo();
+        res.json({
+            object: 'list',
+            data: serverConfig.modelPath ? [model] : []
+        });
+    });
+    
+    // POST /v1/chat/completions - Chat completions (OpenAI format)
+    expressApp.post('/v1/chat/completions', async (req, res) => {
+        try {
+            const {
+                model,
+                messages,
+                temperature = 0.7,
+                max_tokens = 512,
+                top_p = 1,
+                n = 1,
+                stream = false,
+                stop = null,
+                presence_penalty = 0,
+                frequency_penalty = 0,
+                user
+            } = req.body;
+            
+            // Validate messages
+            if (!messages || !Array.isArray(messages) || messages.length === 0) {
+                return res.status(400).json({
+                    error: {
+                        message: 'messages is required and must be a non-empty array',
+                        type: 'invalid_request_error',
+                        param: 'messages',
+                        code: 'invalid_messages'
+                    }
+                });
+            }
+            
+            if (!serverConfig.modelPath) {
+                return res.status(503).json({
+                    error: {
+                        message: 'No model loaded. Please load a model in the app first.',
+                        type: 'server_error',
+                        code: 'model_not_loaded'
+                    }
+                });
+            }
+            
+            // Streaming not supported yet
+            if (stream) {
+                return res.status(400).json({
+                    error: {
+                        message: 'Streaming is not yet supported',
+                        type: 'invalid_request_error',
+                        param: 'stream',
+                        code: 'streaming_not_supported'
+                    }
+                });
+            }
+            
+            // Convert messages to prompt
+            const prompt = messagesToPrompt(messages);
+            const promptTokens = estimateTokens(prompt);
+            
+            // Run inference
+            const result = await runInference({
+                prompt,
+                temperature,
+                n_predict: max_tokens,
+                threads: serverConfig.threads,
+                ctx_size: serverConfig.ctxSize,
+                n_gpu_layers: serverConfig.nGpuLayers
+            });
+            
+            const completionTokens = estimateTokens(result.output);
+            const modelName = serverConfig.modelPath 
+                ? path.basename(serverConfig.modelPath, '.gguf')
+                : 'bitnet-b1.58-2B-4T';
+            
+            // OpenAI format response
+            res.json({
+                id: generateOpenAIId('chatcmpl'),
+                object: 'chat.completion',
+                created: Math.floor(Date.now() / 1000),
+                model: modelName,
+                choices: [{
+                    index: 0,
+                    message: {
+                        role: 'assistant',
+                        content: result.output.trim()
+                    },
+                    finish_reason: 'stop'
+                }],
+                usage: {
+                    prompt_tokens: promptTokens,
+                    completion_tokens: completionTokens,
+                    total_tokens: promptTokens + completionTokens
+                }
+            });
+            
+        } catch (error) {
+            console.error('Chat completion error:', error);
+            res.status(500).json({
+                error: {
+                    message: error.message,
+                    type: 'server_error',
+                    code: 'inference_failed'
+                }
+            });
+        }
+    });
+    
+    // POST /v1/completions - Text completions (OpenAI format)
+    expressApp.post('/v1/completions', async (req, res) => {
+        try {
+            const {
+                model,
+                prompt,
+                suffix = null,
+                max_tokens = 512,
+                temperature = 0.7,
+                top_p = 1,
+                n = 1,
+                stream = false,
+                logprobs = null,
+                echo = false,
+                stop = null,
+                presence_penalty = 0,
+                frequency_penalty = 0,
+                best_of = 1,
+                user
+            } = req.body;
+            
+            // Validate prompt
+            if (!prompt) {
+                return res.status(400).json({
+                    error: {
+                        message: 'prompt is required',
+                        type: 'invalid_request_error',
+                        param: 'prompt',
+                        code: 'invalid_prompt'
+                    }
+                });
+            }
+            
+            if (!serverConfig.modelPath) {
+                return res.status(503).json({
+                    error: {
+                        message: 'No model loaded. Please load a model in the app first.',
+                        type: 'server_error',
+                        code: 'model_not_loaded'
+                    }
+                });
+            }
+            
+            // Streaming not supported yet
+            if (stream) {
+                return res.status(400).json({
+                    error: {
+                        message: 'Streaming is not yet supported',
+                        type: 'invalid_request_error',
+                        param: 'stream',
+                        code: 'streaming_not_supported'
+                    }
+                });
+            }
+            
+            // Handle array of prompts
+            const prompts = Array.isArray(prompt) ? prompt : [prompt];
+            const choices = [];
+            let totalPromptTokens = 0;
+            let totalCompletionTokens = 0;
+            
+            for (let i = 0; i < prompts.length; i++) {
+                const p = prompts[i];
+                const promptTokens = estimateTokens(p);
+                totalPromptTokens += promptTokens;
+                
+                const result = await runInference({
+                    prompt: p,
+                    temperature,
+                    n_predict: max_tokens,
+                    threads: serverConfig.threads,
+                    ctx_size: serverConfig.ctxSize,
+                    n_gpu_layers: serverConfig.nGpuLayers
+                });
+                
+                const completionTokens = estimateTokens(result.output);
+                totalCompletionTokens += completionTokens;
+                
+                choices.push({
+                    text: result.output.trim(),
+                    index: i,
+                    logprobs: null,
+                    finish_reason: 'stop'
+                });
+            }
+            
+            const modelName = serverConfig.modelPath 
+                ? path.basename(serverConfig.modelPath, '.gguf')
+                : 'bitnet-b1.58-2B-4T';
+            
+            // OpenAI format response
+            res.json({
+                id: generateOpenAIId('cmpl'),
+                object: 'text_completion',
+                created: Math.floor(Date.now() / 1000),
+                model: modelName,
+                choices: choices,
+                usage: {
+                    prompt_tokens: totalPromptTokens,
+                    completion_tokens: totalCompletionTokens,
+                    total_tokens: totalPromptTokens + totalCompletionTokens
+                }
+            });
+            
+        } catch (error) {
+            console.error('Completion error:', error);
+            res.status(500).json({
+                error: {
+                    message: error.message,
+                    type: 'server_error',
+                    code: 'inference_failed'
+                }
+            });
+        }
     });
     
     // Main inference endpoint

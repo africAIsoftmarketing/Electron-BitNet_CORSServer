@@ -35,6 +35,109 @@ The app includes a built-in CORS-enabled HTTP server that allows external applic
 | `/jobs` | GET | List all jobs |
 | `/jobs/:jobId` | GET | Get async job status/result |
 | `/jobs/:jobId` | DELETE | Cancel/delete a job |
+| `/v1/models` | GET | OpenAI: List available models |
+| `/v1/chat/completions` | POST | OpenAI: Chat completions |
+| `/v1/completions` | POST | OpenAI: Text completions |
+
+## OpenAI-Compatible API (v0.4.0+)
+
+The server provides OpenAI-compatible endpoints, allowing you to use any OpenAI client library with your local BitNet model.
+
+### Chat Completions
+
+```bash
+curl http://localhost:3000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer your-api-key" \
+  -d '{
+    "model": "bitnet-b1.58-2B-4T",
+    "messages": [
+      {"role": "system", "content": "You are a helpful assistant."},
+      {"role": "user", "content": "Hello!"}
+    ],
+    "temperature": 0.7,
+    "max_tokens": 256
+  }'
+```
+
+### Response Format
+
+```json
+{
+  "id": "chatcmpl-abc123",
+  "object": "chat.completion",
+  "created": 1677652288,
+  "model": "bitnet-b1.58-2B-4T",
+  "choices": [{
+    "index": 0,
+    "message": {
+      "role": "assistant",
+      "content": "Hello! How can I help you today?"
+    },
+    "finish_reason": "stop"
+  }],
+  "usage": {
+    "prompt_tokens": 20,
+    "completion_tokens": 10,
+    "total_tokens": 30
+  }
+}
+```
+
+### Text Completions
+
+```bash
+curl http://localhost:3000/v1/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "bitnet-b1.58-2B-4T",
+    "prompt": "Once upon a time",
+    "max_tokens": 100,
+    "temperature": 0.8
+  }'
+```
+
+### Using with OpenAI Python SDK
+
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://localhost:3000/v1",
+    api_key="your-api-key"  # Or any string if auth disabled
+)
+
+response = client.chat.completions.create(
+    model="bitnet-b1.58-2B-4T",
+    messages=[
+        {"role": "user", "content": "What is 2+2?"}
+    ]
+)
+print(response.choices[0].message.content)
+```
+
+### Using with OpenAI Node.js SDK
+
+```javascript
+import OpenAI from 'openai';
+
+const openai = new OpenAI({
+    baseURL: 'http://localhost:3000/v1',
+    apiKey: 'your-api-key'
+});
+
+const completion = await openai.chat.completions.create({
+    model: 'bitnet-b1.58-2B-4T',
+    messages: [{ role: 'user', content: 'Hello!' }]
+});
+console.log(completion.choices[0].message.content);
+```
+
+### List Models
+
+```bash
+curl http://localhost:3000/v1/models
+```
 
 ### Example Request
 
